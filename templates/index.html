@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E.L.L.A. Interface</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ella_style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1 class="logo-text">E.L.L.A.</h1>
+            </div>
+            <div class="connection-status" id="connectionStatus">
+                <span class="status-dot"></span>
+                <span class="status-text">System Online</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="left-panel">
+                <div class="panel-section">
+                    <h3 class="panel-title">SYSTEM STATUS</h3>
+                    <div class="stats-container">
+                        <div class="stat-item">
+                            <div class="stat-label">RTX 3090 VRAM</div>
+                            <div class="stat-value" id="vramUsage">0%</div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="vramBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">CPU Load</div>
+                            <div class="stat-value" id="cpuUsage">0%</div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" id="cpuBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title">OPTIC FEED</h3>
+                    <div class="visual-feed">
+                        <div class="feed-placeholder">
+                            <p>Camera integration pending...</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="center-panel">
+                <div class="status-indicator-container">
+                    <svg class="status-circles" viewBox="0 0 300 300">
+                        <circle class="circle circle-1" cx="150" cy="150" r="140" />
+                        <circle class="circle circle-2" cx="150" cy="150" r="100" />
+                        <circle class="circle circle-3" cx="150" cy="150" r="60" />
+                    </svg>
+                    <div class="status-center">
+                        <div class="status-orb" id="statusOrb"></div>
+                    </div>
+                </div>
+                <div class="status-text-container">
+                    <h2 class="status-title" id="statusTitle">IDLE</h2>
+                    <p class="status-subtitle" id="statusSubtitle">Awaiting input...</p>
+                </div>
+            </div>
+
+            <aside class="right-panel">
+                <div class="panel-section conversation-section">
+                    <h3 class="panel-title">CONVERSATION LOG</h3>
+                    <div class="conversation-log" id="conversationLog"></div>
+                </div>
+            </aside>
+        </div>
+
+        <div class="input-area">
+            <div class="input-container">
+                <button class="mic-button" id="micButton">🎤</button>
+                <input type="text" class="message-input" id="messageInput" placeholder="Type a message to ELLA..." />
+                <button class="send-button" id="sendButton">SEND</button>
+                <button class="send-button" id="endSessionButton" style="background-color:#8b0000;">END SESSION</button>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/ella_main.js') }}"></script>
+</body>
+</html>
