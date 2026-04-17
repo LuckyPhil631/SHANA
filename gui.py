@@ -6,12 +6,7 @@ import brain
 app = Flask(__name__)
 socketio = SocketIO(app, cors_allowed_origins="*")
 
-# ============================================================
-# USER CONFIGURATION — edit these to match your system
-# Run: pactl list sources short   to find your mic device name
-MIC_DEVICE = "alsa_input.usb-JieLi_Technology_USB_Audio_2023.06.20-00.analog-stereo"
-# ============================================================
-
+# Path configuration
 INPUT_WAV = "input.wav"
 conversation_log = []
 memory = brain.load_memory()
@@ -34,7 +29,22 @@ def handle_message(data):
     if not user_text: return
     conversation_log.append(f"User: {user_text}")
     emit('status_update', {'status': 'THINKING'})
-    response = brain.ask(user_text, memory)
+    text_lower = user_text.lower()
+    if 'open youtube' in text_lower:
+        response = brain.open_url('https://youtube.com', 'YouTube')
+    elif 'open hugging' in text_lower:
+        response = brain.open_url('https://huggingface.co', 'HuggingFace')
+    elif 'open gmail' in text_lower:
+        response = brain.open_url('https://mail.google.com', 'Gmail')
+    elif 'open reddit' in text_lower:
+        response = brain.open_url('https://reddit.com', 'Reddit')
+    elif 'open github' in text_lower:
+        response = brain.open_url('https://github.com', 'GitHub')
+    elif text_lower.startswith('search'):
+        query = ' '.join(user_text.split()[1:])
+        response = brain.web_search(query)
+    else:
+        response = brain.ask(user_text, memory)
     conversation_log.append(f"SHANA: {response}")
     emit('status_update', {'status': 'SPEAKING'})
     emit('shana_response', {'text': response})
@@ -44,11 +54,11 @@ def handle_message(data):
 @socketio.on('start_listening')
 def handle_listen():
     emit('status_update', {'status': 'LISTENING'})
-    subprocess.Popen(["pw-record", "--target", MIC_DEVICE, INPUT_WAV])
+    subprocess.Popen(["pw-record", "--target", "alsa_input.usb-JieLi_Technology_USB_Audio_2023.06.20-00.analog-stereo", INPUT_WAV])
 
 @socketio.on('stop_listening')
 def handle_stop():
-    subprocess.run(["pkill", "pw-record"])
+    subprocess.run(["pkill", "arecord"])
     emit('status_update', {'status': 'THINKING'})
     if os.path.exists(INPUT_WAV):
         result = model.transcribe(INPUT_WAV, fp16=False)
@@ -71,4 +81,4 @@ def handle_end_session():
             print(f"SHANA: Could not summarise session.")
 
 if __name__ == '__main__':
-    socketio.run(app, host='0.0.0.0', port=5000, debug=False, allo
+    socketio.run(app, host='0.0.0.0', port=5000, debug=False, allow_unsafe_werkzeug=True)
