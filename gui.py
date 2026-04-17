@@ -30,7 +30,50 @@ def handle_message(data):
     conversation_log.append(f"User: {user_text}")
     emit('status_update', {'status': 'THINKING'})
     text_lower = user_text.lower()
-    if 'open youtube' in text_lower:
+    # File management
+    if 'what' in text_lower and ('in my' in text_lower or 'in the' in text_lower):
+        for folder in ['documents', 'downloads', 'desktop', 'pictures', 'music', 'videos']:
+            if folder in text_lower:
+                response = brain.list_folder(folder)
+                break
+        else:
+            response = brain.ask(user_text, memory)
+    elif 'create a folder' in text_lower or 'make a folder' in text_lower:
+        words = user_text.lower().replace('create a folder called', '').replace('make a folder called', '').replace(chr(34), '').replace(chr(39), '').strip()
+        name = words.split()[0] if words else 'New Folder'
+        location = 'desktop'
+        for folder in ['documents', 'downloads', 'desktop']:
+            if folder in text_lower:
+                location = folder
+        response = brain.create_folder(name, location)
+    elif 'delete folder' in text_lower or 'remove folder' in text_lower:
+        words = user_text.lower().replace('delete folder called', '').replace('remove folder called', '').replace('delete folder', '').replace('remove folder', '').strip()
+        name = words.split()[0] if words else ''
+        if name:
+            response = f'Are you sure you want to delete the folder called {name}? Say yes delete {name} to confirm.'
+        else:
+            response = 'What folder would you like me to delete?'
+    elif text_lower.startswith('yes delete '):
+        name = user_text.split('yes delete ', 1)[-1].strip()
+        response = brain.delete_folder(name)
+    elif 'open folder' in text_lower or 'open project' in text_lower:
+        import pathlib
+        words = user_text.lower().replace('open folder called', '').replace('open folder', '').replace('open project called', '').replace('open project', '').replace('"', '').replace("'", '').strip()
+        path = str(pathlib.Path.home()) + '/Desktop/' + words
+        response = brain.open_url(path, words)
+    elif 'open documents' in text_lower:
+        response = brain.open_folder('documents')
+    elif 'open downloads' in text_lower:
+        response = brain.open_folder('downloads')
+    elif 'open desktop' in text_lower:
+        response = brain.open_folder('desktop')
+    elif 'open pictures' in text_lower:
+        response = brain.open_folder('pictures')
+    elif 'open music' in text_lower:
+        response = brain.open_folder('music')
+    elif 'open videos' in text_lower:
+        response = brain.open_folder('videos')
+    elif 'open youtube' in text_lower:
         response = brain.open_url('https://youtube.com', 'YouTube')
     elif 'open hugging' in text_lower:
         response = brain.open_url('https://huggingface.co', 'HuggingFace')

@@ -71,3 +71,54 @@ def open_url(url, description):
         return f"Opening {description} for you now."
     except:
         return f"Sorry, I could not open {description}."
+
+import pathlib
+
+KNOWN_FOLDERS = {
+    'documents': str(pathlib.Path.home()) + '/Documents',
+    'downloads': str(pathlib.Path.home()) + '/Downloads',
+    'desktop': str(pathlib.Path.home()) + '/Desktop',
+    'pictures': str(pathlib.Path.home()) + '/Pictures',
+    'music': str(pathlib.Path.home()) + '/Music',
+    'videos': str(pathlib.Path.home()) + '/Videos',
+}
+
+def open_folder(name):
+    path = KNOWN_FOLDERS.get(name.lower(), str(pathlib.Path.home()) + '/' + name)
+    if os.path.exists(path):
+        subprocess.Popen(["xdg-open", path])
+        return f"Opening {name} folder for you now."
+    return f"I could not find a folder called {name}."
+
+def list_folder(name):
+    path = KNOWN_FOLDERS.get(name.lower(), str(pathlib.Path.home()) + '/' + name)
+    if not os.path.exists(path):
+        return f"I could not find a folder called {name}."
+    items = os.listdir(path)
+    if not items:
+        return f"The {name} folder is empty."
+    folders = [i for i in items if os.path.isdir(os.path.join(path, i))]
+    files = [i for i in items if os.path.isfile(os.path.join(path, i))]
+    result = f"In your {name} folder I can see "
+    if folders:
+        result += f"{len(folders)} folders: {', '.join(folders[:5])}. "
+    if files:
+        result += f"{len(files)} files: {', '.join(files[:5])}."
+    return result
+
+def create_folder(name, location='desktop'):
+    base = KNOWN_FOLDERS.get(location.lower(), str(pathlib.Path.home()) + '/Desktop')
+    path = os.path.join(base, name)
+    if os.path.exists(path):
+        return f"A folder called {name} already exists there."
+    os.makedirs(path)
+    return f"Done! I created a folder called {name} on your {location}."
+
+def delete_folder(name, location='desktop'):
+    base = KNOWN_FOLDERS.get(location.lower(), str(pathlib.Path.home()) + '/Desktop')
+    path = os.path.join(base, name)
+    if not os.path.exists(path):
+        return f"I could not find a folder called {name}."
+    import shutil
+    shutil.rmtree(path)
+    return f"Done! I deleted the folder called {name}."
